@@ -1,0 +1,128 @@
+[mod]
+id = "sunset"
+version = "0.4.0"
+priority = 100
+
+[compatibility]
+horizon_revision = "3374e84f9145b50c16e7cf24990381babdaf1940"
+
+# ── Modules ──────────────────────────────────────────────────────────────────
+# Settings, governor, particle budget: horizon_client::sunset.
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/lib.rs"
+name = "sunset"
+source = "runtime.rs"
+visibility = "pub"
+
+# The window's side (needs the game's private fields): crate::game::sunset_game.
+[[module]]
+id = "client"
+file = "crates/horizon-client/src/game.rs"
+name = "sunset_game"
+source = "client.rs"
+
+# The workers' side: horizon_threads::sunset_pool.
+[[module]]
+id = "pool"
+file = "crates/horizon-threads/src/lib.rs"
+name = "sunset_pool"
+source = "pool.rs"
+visibility = "pub"
+
+# ── Threads ──────────────────────────────────────────────────────────────────
+[[injection]]
+id = "workers"
+kind = "RETURN"
+target = "horizon_client::graphics::Graphics::worker_threads"
+helper = "workers.rs"
+bindings = [{ name = "value", ty = "usize", value = "$value" }]
+
+[[injection]]
+id = "gate"
+kind = "HEAD"
+target = "horizon_client::mesher::Mesher<'_>::mesh"
+helper = "gate.rs"
+bindings = []
+
+[[injection]]
+id = "behind"
+kind = "HEAD"
+target = "horizon_threads::behind_server"
+helper = "behind.rs"
+bindings = []
+
+# ── Every frame, frame-rate cap, /sunset ─────────────────────────────────────
+[[injection]]
+id = "frame"
+kind = "HEAD"
+target = "horizon_client::game::Game<'_>::render"
+helper = "frame.rs"
+bindings = [{ name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" }]
+
+[[injection]]
+id = "framerate"
+kind = "RETURN"
+target = "horizon_client::game::options::Game<'_>::framerate_limit"
+helper = "framerate.rs"
+bindings = [
+  { name = "value", ty = "i32", value = "$value" },
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+]
+
+[[injection]]
+id = "command"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::chat::Game<'_>::handle_chat_input"
+helper = "command.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "message", ty = "&str", value = "message" },
+]
+
+# ── Particle budget ──────────────────────────────────────────────────────────
+[[injection]]
+id = "particle"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::particles::ParticleEngine::create"
+helper = "particle.rs"
+bindings = [{ name = "options", ty = "&ParticleOptions", value = "options" }]
+
+# Block break crumbs and dust go through push.
+[[injection]]
+id = "terrain_particle"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::particles::ParticleEngine::push"
+helper = "terrain_particle.rs"
+bindings = []
+
+# ── No background network traffic ────────────────────────────────────────────
+[[injection]]
+id = "skin_download"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::skins::Downloader::state"
+helper = "skin_download.rs"
+bindings = [
+  { name = "downloader", ty = "&mut Downloader", value = "&mut *self" },
+  { name = "url", ty = "&str", value = "url" },
+]
+
+[[injection]]
+id = "profile_lookup"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::skins::Resolver::state"
+helper = "profile_lookup.rs"
+bindings = []
+
+[[injection]]
+id = "heartbeat"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::heartbeat::start"
+helper = "heartbeat.rs"
+bindings = []

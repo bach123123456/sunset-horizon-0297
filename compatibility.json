@@ -1,0 +1,9 @@
+{
+  "game": "26.3",
+  "horizon_repository": "https://github.com/gerdaroot/Horizon-Offline-Launcher",
+  "horizon_revision": "3374e84f9145b50c16e7cf24990381babdaf1940",
+  "horizon_note": "Tag v0.2.97.1 of the offline fork",
+  "horizon_mixins_repository": "https://github.com/horizon-rust/horizon-mixins",
+  "horizon_mixins_revision": "e8cd0aa38cffef49cb2e088ef716baa107148c02",
+  "launcher": "1.2.0"
+}
